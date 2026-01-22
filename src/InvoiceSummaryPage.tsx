@@ -102,7 +102,7 @@ const InvoiceSummaryPage = () => {
             )}
           </div>
 
-          <Link>
+          <Link to="/invoice-form">
             <button className="flex bg-purple-600 px-3 py-3 rounded-4xl text-white gap-2 cursor-pointer ">
               <span>
                 <svg

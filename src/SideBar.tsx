@@ -1,16 +1,27 @@
 import React, { useEffect, useRef, useState } from "react";
 import { IoMoon } from "react-icons/io5";
+import { useSideDrawerStore } from "./store/sideDrawerStore";
+import InvoiceForm from "./assets/InvoiceForm";
+import LineItems from "./LineItem";
 
 export default function SideBar() {
   const [isDark, setIsDark] = useState(false);
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const drawerOpen = useSideDrawerStore((state) => state.drawerOpen);
+  const drawerClose = useSideDrawerStore((state) => state.drawerClose);
+  const drawer = useSideDrawerStore((state) => state.drawer);
+  const [resetKey, setResetKey] = useState(0);
+
   const panelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (drawer) setResetKey((k) => k + 1);
+  }, [drawer]);
 
   // Close on Escape
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDrawerOpen(false);
+      if (e.key === "Escape") drawerClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -19,29 +30,29 @@ export default function SideBar() {
   // Prevent body scroll while open
   useEffect(() => {
     const prev = document.body.style.overflow;
-    document.body.style.overflow = drawerOpen ? "hidden" : prev;
+    document.body.style.overflow = drawer ? "hidden" : prev;
     return () => {
       document.body.style.overflow = prev;
     };
-  }, [open]);
+  }, [drawer]);
 
   // optional: focus first focusable inside drawer when it opens
   useEffect(() => {
-    if (drawerOpen) {
+    if (drawer) {
       setTimeout(() => {
         panelRef.current
           ?.querySelector<HTMLElement>("button, input, a")
           ?.focus();
       }, 120); // after animation start
     }
-  }, [open]);
+  }, [drawer]);
 
   useEffect(() => {
     if (localStorage.getItem("theme") === "dark") {
       document.documentElement.classList.add("dark");
       setIsDark(true);
     }
-  });
+  }, []);
 
   function toggleTheme() {
     const root = document.documentElement;
@@ -75,20 +86,6 @@ export default function SideBar() {
           alt="logo image"
         />
 
-        <button
-          onClick={() => setDrawerOpen(true)}
-          className="
-                        mt-6 mx-auto
-                        px-4 py-2
-                        rounded
-                        bg-purple-600 text-white
-                        hover:bg-purple-700
-                        transition
-                        block
-                    "
-        >
-          New
-        </button>
         <div>
           <div
             onClick={toggleTheme}
@@ -147,34 +144,30 @@ export default function SideBar() {
       <div
         className={`
                     fixed top-0 bottom-0
-                    md:left-20 left-0
-                    right-0 z-40
+                    md:left-24 left-0
+                    right-0 z-30
                     bg-black/40
                     transition-opacity
-                    ${
-                      drawerOpen
-                        ? "opacity-100"
-                        : "opacity-0 pointer-events-none"
-                    }
+                    ${drawer ? "opacity-100" : "opacity-0 pointer-events-none"}
                 `}
-        onClick={() => setDrawerOpen(false)}
+        onClick={drawerClose}
       />
 
       {/* DRAWER */}
       <div
         className={`
                     fixed top-0 left-0 md:left-24 z-40
-                    h-screen w-[420px] max-w-full
+                    h-svh overflow-y-scroll md:w-1/2 max-w-full
                     bg-white dark:bg-gray-900
                     shadow-xl
                     transform transition-transform duration-300
-                    ${drawerOpen ? "translate-x-0" : "-translate-x-full"}
+                    ${drawer ? "translate-x-0" : "-translate-x-full"}
                     `}
       >
         <div className="p-6 flex justify-between items-center border-b">
           <h2 className="text-lg font-semibold">New Invoice</h2>
           <button
-            onClick={() => setDrawerOpen(false)}
+            onClick={drawerClose}
             className="text-gray-500 hover:text-red-500"
           >
             ✕
@@ -182,7 +175,9 @@ export default function SideBar() {
         </div>
 
         {/* Placeholder — form will go here later */}
-        <div className="p-6 text-gray-500">Invoice form goes here</div>
+        <div className="p-6 text-gray-500">
+          <InvoiceForm />
+        </div>
       </div>
     </>
   );

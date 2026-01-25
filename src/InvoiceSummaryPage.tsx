@@ -5,10 +5,11 @@ import { LuChevronDown } from "react-icons/lu";
 import { LuChevronUp } from "react-icons/lu";
 import InvoiceList from "./InvoiceList";
 import { Link } from "react-router-dom";
+import { useSideDrawerStore } from "./store/sideDrawerStore";
 
 const InvoiceSummaryPage = () => {
   const [open, setOpen] = useState(false);
-
+  const drawerOpen = useSideDrawerStore((state) => state.drawerOpen);
   return (
     <div className="">
       <div className="flex justify-between">
@@ -102,27 +103,28 @@ const InvoiceSummaryPage = () => {
             )}
           </div>
 
-          <Link to="/invoice-form">
-            <button className="flex bg-purple-600 px-3 py-3 rounded-4xl text-white gap-2 cursor-pointer ">
-              <span>
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  strokeWidth={1.5}
-                  stroke="currentColor"
-                  className="size-6"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
-                  />
-                </svg>
-              </span>
-              <span>New Invoice</span>
-            </button>
-          </Link>
+          <button
+            onClick={drawerOpen}
+            className="flex bg-purple-600 px-3 py-3 rounded-4xl text-white gap-2 cursor-pointer "
+          >
+            <span>
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                strokeWidth={1.5}
+                stroke="currentColor"
+                className="size-6"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                />
+              </svg>
+            </span>
+            <span>New Invoice</span>
+          </button>
         </div>
       </div>
 
